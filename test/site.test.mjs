@@ -78,6 +78,18 @@ test('trimmed bundle matches the extension engine on presets and mutations', (t)
   }
 });
 
+test('Markdown export escapes HTML and links from info.title and path keys', () => {
+  const tag = '<script>alert(1)</script>';
+  const head = `openapi: 3.1.0\ninfo:\n  title: "${tag} [x](javascript:alert(1))"\n  version: "1"\npaths:\n  /v1/${tag}:\n    get:\n      responses:\n        '200':\n          description: ok\n`;
+  const r = core.compareSpecs(spec(`  /a:\n${OP()}`), head);
+  assert.equal(r.ok, true);
+  assert.equal(r.markdown.includes(tag), false, 'raw <script> tag in Markdown');
+  assert.equal(r.markdown.includes('](javascript:'), false, 'live javascript: link in Markdown');
+  assert.equal(/(^|[^\\])<script/i.test(r.markdown), false, 'unescaped < before script');
+  assert.ok(r.markdown.includes('\\<script\\>alert\\(1\\)\\</script\\>'), 'title is backslash-escaped');
+  assert.ok(r.markdown.includes('[SG-DIFF-001]'), 'fixed report syntax is kept');
+});
+
 test('YAML diff: removed endpoint is breaking (SG-DIFF-001)', () => {
   const r = core.compareSpecs(spec(`  /a:\n${OP()}  /b:\n${OP()}`), spec(`  /a:\n${OP()}`));
   assert.deepEqual(codes(r), ['SG-DIFF-001']);
@@ -156,7 +168,8 @@ test('XSS payloads and prototype keys stay inert text in results and Markdown', 
   const op = { get: { description: evil, responses: { 200: { description: evil } } } };
   const r = core.compareSpecs(doc({ [`/${evil}`]: op, '/__proto__': op, '/constructor': op }), doc({}));
   assert.equal(r.ok, true);
-  assert.ok(r.markdown.includes(evil));
+  assert.equal(r.markdown.includes(evil), false, 'raw tag must not reach the Markdown export');
+  assert.ok(r.markdown.includes('\\<img src=x onerror=alert\\(1\\)\\>'), 'tag is shown as escaped text');
   assert.equal(({}).polluted, undefined);
   assert.equal(Object.prototype.hasOwnProperty.call(Object.prototype, 'description'), false);
 });

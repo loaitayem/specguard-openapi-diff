@@ -1454,6 +1454,11 @@ const DIFF_RULES = Object.freeze({
 'SG-DIFF-207': { name: 'ConstraintRelaxed', severity: 'non-breaking', shortDescription: 'Constraint relaxed in a backwards-compatible way.' },
 'SG-DIFF-208': { name: 'PathParamRenamed', severity: 'non-breaking', shortDescription: 'Path template parameter renamed (same URL template, no wire change).' },
 });
+function escapeMd(value) {
+return String(value ?? '')
+.replace(/\r?\n|\r/g, ' ')
+.replace(/[\\`*_{}[\]<>()#+!|~&]/g, '\\$&');
+}
 function getLine(lineMap, pointer, fallback = 1) {
 if (lineMap && typeof lineMap[pointer] === 'number' && lineMap[pointer] >= 1) {
 return lineMap[pointer];
@@ -2634,8 +2639,8 @@ function formatDiffMarkdown(diffResult) {
 const lines = [];
 lines.push('# OpenAPI Breaking-Change Diff Report');
 lines.push('');
-lines.push(`- **Base**: \`${diffResult.baseFile}\` (${diffResult.baseInfo.title} ${diffResult.baseInfo.version})`.trim());
-lines.push(`- **Candidate**: \`${diffResult.candidateFile}\` (${diffResult.candidateInfo.title} ${diffResult.candidateInfo.version})`.trim());
+lines.push(`- **Base**: ${escapeMd(diffResult.baseFile)} (${escapeMd(diffResult.baseInfo.title)} ${escapeMd(diffResult.baseInfo.version)})`.trim());
+lines.push(`- **Candidate**: ${escapeMd(diffResult.candidateFile)} (${escapeMd(diffResult.candidateInfo.title)} ${escapeMd(diffResult.candidateInfo.version)})`.trim());
 lines.push('');
 lines.push('| Severity | Count |');
 lines.push('| --- | ---: |');
@@ -2658,7 +2663,7 @@ lines.push('_None._');
 } else {
 for (const item of items) {
 const ep = item.method ? `${item.method} ${item.path}` : item.path;
-lines.push(`- **[${item.code}]** \`${ep}\` (\`${item.location}\`): ${item.message}`);
+lines.push(`- **[${escapeMd(item.code)}]** ${escapeMd(ep)} (${escapeMd(item.location)}): ${escapeMd(item.message)}`);
 }
 }
 lines.push('');
@@ -2670,6 +2675,7 @@ DIFF_RULES,
 diffOpenApiSpecs,
 formatDiffMarkdown,
 normalizeSchemaType,
+escapeMd,
 };
 };
 defs['glue'] = function (module, exports) {
