@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Paste a base and a head OpenAPI spec and see every breaking change instantly. Runs entirely in your browser; your spec never leaves the page.">
+<title>SpecGuard - OpenAPI Breaking-Change Diff</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>SpecGuard <span class="sub">OpenAPI breaking-change diff</span></h1>
+  <p class="privacy" id="privacy-note">100% local: your specs never leave this page. It cannot make network requests (<code>connect-src 'none'</code>), so unreleased internal APIs are safe to paste.</p>
+</header>
+
+<main>
+  <div class="row">
+    <span class="label">Presets:</span>
+    <button class="chip" type="button" data-preset="breaking">Breaking API Release</button>
+    <button class="chip" type="button" data-preset="compatible">Backward-Compatible Feature Release</button>
+    <button class="chip" type="button" data-preset="malformed">Malformed Spec Error</button>
+  </div>
+
+  <div class="editors">
+    <div>
+      <label class="label" for="base-input">Base spec (released, YAML or JSON)</label>
+      <textarea id="base-input" spellcheck="false" autocomplete="off" rows="16"></textarea>
+    </div>
+    <div>
+      <label class="label" for="head-input">Head spec (candidate, YAML or JSON)</label>
+      <textarea id="head-input" spellcheck="false" autocomplete="off" rows="16"></textarea>
+    </div>
+  </div>
+
+  <div id="errors" class="errors" role="alert" hidden></div>
+
+  <div class="summary" aria-live="polite">
+    <span id="count-breaking" class="badge breaking">0 Breaking</span>
+    <span id="count-nonbreaking" class="badge nonbreaking">0 Non-Breaking</span>
+    <span id="count-warning" class="badge warning">0 Warnings</span>
+    <span id="verdict" class="verdict"></span>
+  </div>
+
+  <div class="row">
+    <span class="label">Show:</span>
+    <button class="chip active" type="button" data-filter="all" aria-pressed="true">All</button>
+    <button class="chip" type="button" data-filter="breaking" aria-pressed="false">Breaking</button>
+    <button class="chip" type="button" data-filter="warning" aria-pressed="false">Warnings</button>
+    <button class="chip" type="button" data-filter="non-breaking" aria-pressed="false">Non-Breaking</button>
+    <label class="sr-only" for="filter-text">Filter by path, method or text</label>
+    <input id="filter-text" type="search" spellcheck="false" autocomplete="off" placeholder="Filter by path, method or text">
+  </div>
+  <ul id="change-list" class="changes"></ul>
+  <p id="change-empty" class="empty" hidden></p>
+
+  <h2>Changelog export</h2>
+  <div class="row">
+    <button id="btn-copy-md" class="btn" type="button">Copy Markdown</button>
+    <button id="btn-download-md" class="btn" type="button">Download .md</button>
+    <span id="export-status" class="note" role="status"></span>
+  </div>
+  <pre id="md-preview" class="preview" aria-label="Markdown changelog preview"></pre>
+</main>
+
+<footer class="site-footer">
+  <p id="footer-local"><strong>Local only.</strong> The diff runs in your browser with the same parser and diff engine as the SpecGuard VS Code extension. Nothing is uploaded, stored or tracked.</p>
+  <p id="footer-ai"><strong>AI-assisted:</strong> this tool and its tests were developed with AI assistance. Findings are static analysis, not a guarantee; review them before you ship.</p>
+  <p id="footer-source">Source and issues: <a href="https://github.com/loaitayem/specguard-openapi-diff" rel="noopener">github.com/loaitayem/specguard-openapi-diff</a> (MIT licensed).</p>
+  <p id="footer-vscode"><strong>SpecGuard for VS Code</strong> works offline with zero telemetry. Free: OpenAPI 3.0 / 3.1 linting with line-accurate diagnostics. Pro ($24, one-time): the breaking-change diff between specs, TypeScript / Zod / Python Pydantic v2 client DTO codegen, and Markdown / JSON / SARIF reports for CI. The extension is packaged and not yet published; a Marketplace link will be added here upon release.</p>
+</footer>
+
+<script src="./core-bundle.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
