@@ -241,7 +241,11 @@ async function runMount(cdp, url, label, state) {
   assert.equal(x.imgs, 0, 'untrusted <img> became a DOM element');
   assert.equal(x.shown, true, 'payload should be shown as plain text');
   assert.equal(x.preview, true);
-  assert.deepEqual(x.links, ['https://github.com/loaitayem/specguard-openapi-diff']);
+  assert.deepEqual(x.links, [
+    'https://github.com/loaitayem/specguard-openapi-diff',
+    'https://loaitayem.github.io/guardsuite-cli/',
+    'https://loaitayem.itch.io/guardsuite-cli',
+  ]);
   ok('flow-8-xss-payload-rendered-as-text');
   return { label, url, flows };
 }

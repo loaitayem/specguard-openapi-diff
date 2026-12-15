@@ -17,6 +17,7 @@ const BAD = [
 ];
 
 const SHIPPED = /^(index\.html|app\.js|style\.css|core-bundle\.js)$/;
+const GUARDSUITE_ANCHOR = /<a href="https:\/\/loaitayem\.(?:github\.io\/guardsuite-cli\/|itch\.io\/guardsuite-cli)" rel="noopener">/g;
 const ALLOWED_URL = /^https:\/\/(github\.com\/|\.github\.io\/)/; // after the public handle is removed
 
 export function scan(root = ROOT) {
@@ -31,10 +32,12 @@ export function scan(root = ROOT) {
       } else {
         bytes += fs.statSync(p).size;
         if (/\.(js|mjs|json|md|txt|yml|html|css)$/.test(e.name) && e.name !== 'hygiene.mjs') {
-          const text = fs.readFileSync(p, 'utf8').split(PUBLIC_HANDLE).join('');
+          const source = fs.readFileSync(p, 'utf8');
+          const text = source.split(PUBLIC_HANDLE).join('');
           for (const [re, why] of BAD) if (re.test(text)) problems.push(`${why} in ${path.relative(root, p)}`);
           if (SHIPPED.test(path.relative(root, p))) {
-            for (const u of text.match(/(?:https?:)?\/\/[A-Za-z0-9.-]+\.[a-z]{2,}[^\s'"`)<]*/g) || []) {
+            const urlSource = e.name === 'index.html' ? source.replace(GUARDSUITE_ANCHOR, '<a>').split(PUBLIC_HANDLE).join('') : text;
+            for (const u of urlSource.match(/(?:https?:)?\/\/[A-Za-z0-9.-]+\.[a-z]{2,}[^\s'"`)<]*/g) || []) {
               if (!ALLOWED_URL.test(u)) problems.push(`external URL ${u} in ${path.relative(root, p)}`);
             }
           }

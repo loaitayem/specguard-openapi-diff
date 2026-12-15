@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { buildBundle, findCoreDir } from '../scripts/bundle-core.mjs';
 import { scan } from '../scripts/hygiene.mjs';
 
+const GUARDSUITE_ANCHOR = /<a href="https:\/\/loaitayem\.(?:github\.io\/guardsuite-cli\/|itch\.io\/guardsuite-cli)" rel="noopener">/g;
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const core = require('../core-bundle.js');
@@ -191,7 +193,7 @@ test('index.html has the exact strict CSP and no inline script or style', () => 
 });
 
 test('index.html uses relative assets only so /specguard-openapi-diff/ works like /', () => {
-  const refs = [...html.matchAll(/\s(?:src|href)="([^"]+)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('https://github.com/loaitayem/') && u !== 'data:,');
+  const refs = [...html.replace(GUARDSUITE_ANCHOR, '<a>').matchAll(/\s(?:src|href)="([^"]+)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('https://github.com/loaitayem/') && u !== 'data:,');
   assert.deepEqual(refs.sort(), ['./app.js', './core-bundle.js', './style.css']);
   assert.equal(/(?:src|href)="\//.test(html), false);
 });
@@ -202,8 +204,8 @@ test('shipped files contain zero HTML-string sinks, dynamic code or document-wri
   assert.ok(appJs.includes('createElement') && appJs.includes('textContent'));
 });
 
-test('shipped assets contain no external URL or CDN other than the public repository link', () => {
-  const urls = [...(html + appJs + bundleJs + read('style.css')).matchAll(/(?:https?:)?\/\/[A-Za-z0-9.-]+\.[a-z]{2,}[^\s'"`)<]*/g)].map((m) => m[0]);
+test('shipped assets contain no external URL or CDN except approved outbound links', () => {
+  const urls = [...(html.replace(GUARDSUITE_ANCHOR, '<a>') + appJs + bundleJs + read('style.css')).matchAll(/(?:https?:)?\/\/[A-Za-z0-9.-]+\.[a-z]{2,}[^\s'"`)<]*/g)].map((m) => m[0]);
   assert.deepEqual([...new Set(urls)], ['https://github.com/loaitayem/specguard-openapi-diff']);
   assert.equal(/@import|url\(\s*['"]?https?:/i.test(read('style.css')), false);
 });
@@ -248,4 +250,14 @@ test('folder is small: under 180 KB on disk, no node_modules, no package manifes
   assert.ok(kb < 180, `du -sk reports ${kb} KB`);
   assert.equal(fs.existsSync(path.join(ROOT, 'node_modules')), false);
   assert.equal(fs.existsSync(path.join(ROOT, 'package.json')), false);
+});
+
+test('footer shows one GuardSuite line with two ordinary links', () => {
+  const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? '';
+  const line = [
+    '<p>Part of GuardSuite: six offline audits for a repository.',
+    '<a href="https://loaitayem.github.io/guardsuite-cli/" rel="noopener">Free playground</a>.',
+    '<a href="https://loaitayem.itch.io/guardsuite-cli" rel="noopener">Pro command line tool, $29 one-time</a>.</p>',
+  ].join(' ');
+  assert.equal(footer.replace(/\s+/g, ' ').split(line).length - 1, 1);
 });
