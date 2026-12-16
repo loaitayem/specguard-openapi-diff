@@ -11,6 +11,7 @@ import { buildBundle, findCoreDir } from '../scripts/bundle-core.mjs';
 import { scan } from '../scripts/hygiene.mjs';
 
 const GUARDSUITE_ANCHOR = /<a href="https:\/\/loaitayem\.(?:github\.io\/guardsuite-cli\/|itch\.io\/guardsuite-cli)" rel="noopener">/g;
+const PRO_ANCHOR = /<a href="(?:https:\/\/marketplace\.visualstudio\.com\/items\?itemName=loaitayem\.specguard\-openapi\-diff|https:\/\/buy\.polar\.sh\/polar_cl_2gtsmDTLnBuYzvAlwm77RkrLO0kyDNIygrZOb28E4xC|https:\/\/github\.com\/loaitayem\/specguard\-openapi\-diff\/releases\/tag\/v1\.0\.2)" rel="noopener">/g;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -193,7 +194,7 @@ test('index.html has the exact strict CSP and no inline script or style', () => 
 });
 
 test('index.html uses relative assets only so /specguard-openapi-diff/ works like /', () => {
-  const refs = [...html.replace(GUARDSUITE_ANCHOR, '<a>').matchAll(/\s(?:src|href)="([^"]+)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('https://github.com/loaitayem/') && u !== 'data:,');
+  const refs = [...html.replace(GUARDSUITE_ANCHOR, '<a>').replace(PRO_ANCHOR, '<a>').matchAll(/\s(?:src|href)="([^"]+)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('https://github.com/loaitayem/') && u !== 'data:,');
   assert.deepEqual(refs.sort(), ['./app.js', './core-bundle.js', './style.css']);
   assert.equal(/(?:src|href)="\//.test(html), false);
 });
@@ -205,18 +206,19 @@ test('shipped files contain zero HTML-string sinks, dynamic code or document-wri
 });
 
 test('shipped assets contain no external URL or CDN except approved outbound links', () => {
-  const urls = [...(html.replace(GUARDSUITE_ANCHOR, '<a>') + appJs + bundleJs + read('style.css')).matchAll(/(?:https?:)?\/\/[A-Za-z0-9.-]+\.[a-z]{2,}[^\s'"`)<]*/g)].map((m) => m[0]);
+  const urls = [...(html.replace(GUARDSUITE_ANCHOR, '<a>').replace(PRO_ANCHOR, '<a>') + appJs + bundleJs + read('style.css')).matchAll(/(?:https?:)?\/\/[A-Za-z0-9.-]+\.[a-z]{2,}[^\s'"`)<]*/g)].map((m) => m[0]);
   assert.deepEqual([...new Set(urls)], ['https://github.com/loaitayem/specguard-openapi-diff']);
   assert.equal(/@import|url\(\s*['"]?https?:/i.test(read('style.css')), false);
 });
 
-test('footer is truthful: local-only, AI-assisted, MIT repo link, VS Code Free and $24 Pro, no invented store links', () => {
+test('footer is truthful: local-only, AI-assisted, MIT repo link, VS Code Free and $24 Pro, real store links only', () => {
   assert.match(html, /connect-src 'none'/);
   assert.match(html, /id="footer-ai"[^>]*>\s*<strong>AI-assisted/);
   assert.match(html, /github\.com\/loaitayem\/specguard-openapi-diff/);
   assert.match(html, /\(MIT licensed\)/);
   assert.match(html, /Free: .*Pro \(\$24, one-time\)/);
-  assert.equal(/marketplace\.visualstudio\.com|polar\.sh|itemName=/i.test(html), false);
+  assert.match(html, /https:\/\/marketplace\.visualstudio\.com\/items\?itemName=loaitayem\.specguard\-openapi\-diff/);
+  assert.match(html, /https:\/\/buy\.polar\.sh\/polar_cl_2gtsmDTLnBuYzvAlwm77RkrLO0kyDNIygrZOb28E4xC/);
 });
 
 test('README and LICENSE: MIT, live demo URL, AI disclosure, no internal seat or worker names', () => {

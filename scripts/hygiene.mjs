@@ -18,6 +18,7 @@ const BAD = [
 
 const SHIPPED = /^(index\.html|app\.js|style\.css|core-bundle\.js)$/;
 const GUARDSUITE_ANCHOR = /<a href="https:\/\/loaitayem\.(?:github\.io\/guardsuite-cli\/|itch\.io\/guardsuite-cli)" rel="noopener">/g;
+const PRO_ANCHOR = /<a href="(?:https:\/\/marketplace\.visualstudio\.com\/items\?itemName=loaitayem\.specguard\-openapi\-diff|https:\/\/buy\.polar\.sh\/polar_cl_2gtsmDTLnBuYzvAlwm77RkrLO0kyDNIygrZOb28E4xC|https:\/\/github\.com\/loaitayem\/specguard\-openapi\-diff\/releases\/tag\/v1\.0\.2)" rel="noopener">/g;
 const ALLOWED_URL = /^https:\/\/(github\.com\/|\.github\.io\/)/; // after the public handle is removed
 
 export function scan(root = ROOT) {
@@ -36,7 +37,7 @@ export function scan(root = ROOT) {
           const text = source.split(PUBLIC_HANDLE).join('');
           for (const [re, why] of BAD) if (re.test(text)) problems.push(`${why} in ${path.relative(root, p)}`);
           if (SHIPPED.test(path.relative(root, p))) {
-            const urlSource = e.name === 'index.html' ? source.replace(GUARDSUITE_ANCHOR, '<a>').split(PUBLIC_HANDLE).join('') : text;
+            const urlSource = e.name === 'index.html' ? source.replace(GUARDSUITE_ANCHOR, '<a>').replace(PRO_ANCHOR, '<a>').split(PUBLIC_HANDLE).join('') : text;
             for (const u of urlSource.match(/(?:https?:)?\/\/[A-Za-z0-9.-]+\.[a-z]{2,}[^\s'"`)<]*/g) || []) {
               if (!ALLOWED_URL.test(u)) problems.push(`external URL ${u} in ${path.relative(root, p)}`);
             }
