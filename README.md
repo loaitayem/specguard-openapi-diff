@@ -6,6 +6,17 @@ Paste a released (base) and a candidate (head) OpenAPI 3.0 / 3.1 spec, as YAML o
 
 This is the try-before-you-install companion to the SpecGuard VS Code extension. The demo and the extension share the same OpenAPI parser and diff engine.
 
+## In VS Code: free and Pro
+
+The free extension lints OpenAPI 3.0 and 3.1 files as you type, with line-accurate problems: missing titles, broken local `$ref`, duplicate `operationId`, path parameters that do not match. It runs offline and stays free.
+
+**SpecGuard Pro, $24 once** adds the part that protects your clients:
+- the breaking-change diff between two versions of a spec (paths, parameters, request and response schemas, enums), as a table inside VS Code;
+- typed DTOs generated from the spec: TypeScript, Zod and Python Pydantic v2;
+- Markdown, JSON and SARIF reports for CI.
+
+[Install SpecGuard from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=loaitayem.specguard-openapi-diff) · [Buy Pro ($24, one-time)](https://buy.polar.sh/polar_cl_2gtsmDTLnBuYzvAlwm77RkrLO0kyDNIygrZOb28E4xC). Pro activation needs extension version 1.0.2 or later: run **SpecGuard: Activate / Manage Pro License** and paste the key from your receipt. The only network call Pro makes is the license check with Polar.
+
 ## What it does
 
 - **Side-by-side Base / Head editors** with 3 one-click presets: *Breaking API Release* (removed endpoint, removed response field, narrowed enum, new required parameter), *Backward-Compatible Feature Release*, and *Malformed Spec Error*.
