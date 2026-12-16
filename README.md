@@ -15,7 +15,7 @@ The free extension lints OpenAPI 3.0 and 3.1 files as you type, with line-accura
 - typed DTOs generated from the spec: TypeScript, Zod and Python Pydantic v2;
 - Markdown, JSON and SARIF reports for CI.
 
-[Install SpecGuard from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=loaitayem.specguard-openapi-diff) · [Buy Pro ($24, one-time)](https://buy.polar.sh/polar_cl_2gtsmDTLnBuYzvAlwm77RkrLO0kyDNIygrZOb28E4xC). Pro activation needs extension version 1.0.2 or later: run **SpecGuard: Activate / Manage Pro License** and paste the key from your receipt. The only network call Pro makes is the license check with Polar.
+[Install SpecGuard from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=loaitayem.specguard-openapi-diff) · [Buy Pro ($24, one-time)](https://buy.polar.sh/polar_cl_2gtsmDTLnBuYzvAlwm77RkrLO0kyDNIygrZOb28E4xC). Pro activation needs extension version 1.0.2 or later; until the Marketplace shows it, install the [1.0.2 file from Releases](https://github.com/loaitayem/specguard-openapi-diff/releases/tag/v1.0.2) with Install from VSIX. Then run **SpecGuard: Activate / Manage Pro License** and paste the key from your receipt. The only network call Pro makes is the license check with Polar.
 
 ## What it does
 
