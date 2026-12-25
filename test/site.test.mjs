@@ -211,19 +211,19 @@ test('shipped assets contain no external URL or CDN except approved outbound lin
   assert.equal(/@import|url\(\s*['"]?https?:/i.test(read('style.css')), false);
 });
 
-test('footer is truthful: local-only, AI-assisted, MIT repo link, VS Code Free and $24 Pro, real store links only', () => {
+test('footer is truthful: local-only, AI-assisted, repo link, VS Code Free and $24 Pro, real store links only', () => {
   assert.match(html, /connect-src 'none'/);
   assert.match(html, /id="footer-ai"[^>]*>\s*<strong>AI-assisted/);
   assert.match(html, /github\.com\/loaitayem\/specguard-openapi-diff/);
-  assert.match(html, /\(MIT licensed\)/);
+  assert.match(html, /\(free to use, not to resell\)/);
   assert.match(html, /Free: .*Pro \(\$24, one-time\)/);
   assert.match(html, /https:\/\/marketplace\.visualstudio\.com\/items\?itemName=loaitayem\.specguard\-openapi\-diff/);
   assert.match(html, /https:\/\/buy\.polar\.sh\/polar_cl_2gtsmDTLnBuYzvAlwm77RkrLO0kyDNIygrZOb28E4xC/);
 });
 
-test('README and LICENSE: MIT, live demo URL, AI disclosure, no internal seat or worker names', () => {
+test('README and LICENSE: free to use, not to resell, live demo URL, AI disclosure, no internal seat or worker names', () => {
   const readme = read('README.md');
-  assert.match(read('LICENSE'), /^MIT License/);
+  assert.match(read('LICENSE'), /^Free to use, not to resell/);
   assert.ok(readme.includes('https://loaitayem.github.io/specguard-openapi-diff/'));
   assert.match(readme, /AI-assisted/i);
   for (const f of ['README.md', 'test/site.test.mjs', 'test/verify-chrome.mjs', 'app.js', 'index.html']) {
