@@ -19,7 +19,7 @@ const BAD = [
 const SHIPPED = /^(index\.html|app\.js|style\.css|core-bundle\.js)$/;
 const GUARDSUITE_ANCHOR = /<a href="https:\/\/loaitayem\.(?:github\.io\/guardsuite-cli\/|itch\.io\/guardsuite-cli)" rel="noopener">/g;
 const PRO_ANCHOR = /<a href="(?:https:\/\/marketplace\.visualstudio\.com\/items\?itemName=loaitayem\.specguard\-openapi\-diff|https:\/\/buy\.polar\.sh\/polar_cl_2gtsmDTLnBuYzvAlwm77RkrLO0kyDNIygrZOb28E4xC|https:\/\/github\.com\/loaitayem\/specguard\-openapi\-diff\/releases\/tag\/v1\.0\.2)" rel="noopener">/g;
-const ALLOWED_URL = /^https:\/\/(github\.com\/|\.github\.io\/)/; // after the public handle is removed
+const ALLOWED_URL = /^https:\/\/(?:github\.com\/|\.github\.io\/|fabroq\.com$)/; // after the public handle is removed; fabroq.com is the owner's page
 
 export function scan(root = ROOT) {
   const problems = [];

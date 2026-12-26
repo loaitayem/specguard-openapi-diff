@@ -195,7 +195,9 @@ test('index.html has the exact strict CSP and no inline script or style', () => 
 
 test('index.html uses relative assets only so /specguard-openapi-diff/ works like /', () => {
   const refs = [...html.replace(GUARDSUITE_ANCHOR, '<a>').replace(PRO_ANCHOR, '<a>').matchAll(/\s(?:src|href)="([^"]+)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('https://github.com/loaitayem/') && u !== 'data:,');
-  assert.deepEqual(refs.sort(), ['./app.js', './core-bundle.js', './style.css']);
+  const icon = (u) => /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u);
+  assert.equal(refs.filter(icon).length, 2, 'two embedded icons');
+  assert.deepEqual(refs.filter((u) => !icon(u)).sort(), ['./app.js', './core-bundle.js', './style.css', 'https://fabroq.com']);
   assert.equal(/(?:src|href)="\//.test(html), false);
 });
 
@@ -207,7 +209,7 @@ test('shipped files contain zero HTML-string sinks, dynamic code or document-wri
 
 test('shipped assets contain no external URL or CDN except approved outbound links', () => {
   const urls = [...(html.replace(GUARDSUITE_ANCHOR, '<a>').replace(PRO_ANCHOR, '<a>') + appJs + bundleJs + read('style.css')).matchAll(/(?:https?:)?\/\/[A-Za-z0-9.-]+\.[a-z]{2,}[^\s'"`)<]*/g)].map((m) => m[0]);
-  assert.deepEqual([...new Set(urls)], ['https://github.com/loaitayem/specguard-openapi-diff']);
+  assert.deepEqual([...new Set(urls)], ['https://github.com/loaitayem/specguard-openapi-diff', 'https://fabroq.com', 'https://github.com/loaitayem/specguard-openapi-diff/blob/main/LICENSE']);
   assert.equal(/@import|url\(\s*['"]?https?:/i.test(read('style.css')), false);
 });
 
@@ -247,9 +249,9 @@ test('hygiene gate prints HYGIENE_CLEAN for this folder and catches planted prob
   }
 });
 
-test('folder is small: under 180 KB on disk, no node_modules, no package manifest', () => {
-  const kb = Number(execFileSync('du', ['-sk', ROOT], { encoding: 'utf8' }).split(/\s/)[0]);
-  assert.ok(kb < 180, `du -sk reports ${kb} KB`);
+test('folder is small: under 180 KB of files, no node_modules, no package manifest', () => {
+  const { bytes } = scan(ROOT); // file sizes without .git; disk blocks differ from one file system to the next
+  assert.ok(bytes < 180 * 1024, `folder is ${Math.ceil(bytes / 1024)} KB`);
   assert.equal(fs.existsSync(path.join(ROOT, 'node_modules')), false);
   assert.equal(fs.existsSync(path.join(ROOT, 'package.json')), false);
 });
