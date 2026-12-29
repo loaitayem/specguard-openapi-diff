@@ -35,7 +35,7 @@ The free extension lints OpenAPI 3.0 and 3.1 files as you type, with line-accura
 
 ## SpecGuard for VS Code
 
-Works offline with zero telemetry. **Free**: OpenAPI 3.0 / 3.1 linting with line-accurate diagnostics. **Pro**: the breaking-change diff between specs, TypeScript / Zod / Python Pydantic v2 client DTO codegen, and Markdown / JSON / SARIF reports for CI. The extension is packaged and not yet published; a Marketplace link will be added here upon release.
+Works offline with zero telemetry. **Free**: OpenAPI 3.0 / 3.1 linting with line-accurate diagnostics. **Pro**: the breaking-change diff between specs, TypeScript / Zod / Python Pydantic v2 client DTO codegen, and Markdown / JSON / SARIF reports for CI.
 
 ## Run it locally
 
@@ -73,4 +73,4 @@ Free to use, not to resell. See `LICENSE`.
 
 This check is one of the six engines in GuardSuite: EnvGuard, SpecGuard, ActionGuard, DockerGuard, SQLGuard and KubeGuard, run together offline over a repository with CI gates and HTML, SARIF, CSV and JSON reports. Try the free in-browser playground at https://loaitayem.github.io/guardsuite-cli/
 
-© 2026 FABROQ LLC. Terms of use: see [LICENSE](LICENSE).
+© 2026 FABROQ LLC. Terms of use: see [LICENSE](../LICENSE).
